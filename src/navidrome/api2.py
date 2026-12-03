@@ -187,8 +187,20 @@ class NavidromeClient:
         except KeyError:
             return None
 
-    async def get_playlist(id):
-        pass
+    async def get_playlist(self, id):
+        url = self.url+f"/rest/getPlaylist"
+    
+        params = {
+            **self.auth_params(),
+            "id": id
+            }
+        async with self.session.get(url, params=params) as r:
+            r.raise_for_status()
+            data = await r.json()
+        try:
+            return data["subsonic-response"]["playlist"]["entry"]
+        except KeyError:
+            return None
 
     async def get_playlists(name):
         pass
