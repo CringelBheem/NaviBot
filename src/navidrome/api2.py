@@ -234,5 +234,44 @@ class NavidromeClient:
         except KeyError:
             return []
 
-    async def search_artist(query):
-        pass
+    async def search_artist(self, query):
+        url = self.url+("NAVIDROME_URL")+f"/rest/getArtist"
+        
+            
+        results = await self.search_navidrome(query, "search2")
+        artists = results.get("artist", [])
+        if not artists:
+            return []
+        artist_id = artists[0]["id"]
+    
+        params = {
+            **self.auth_params(),
+            "id": artist_id
+            }
+    
+        async with self.session.get(url, params=params) as r:
+            r.raise_for_status()
+            data = await r.json()
+
+        try:
+            albums = data["subsonic-response"]["artist"]["album"]
+        except KeyError:
+            return []
+        
+        url_album = self.url+f"/rest/getAlbum"
+        
+        songs = []
+    
+        for album in albums:
+            album_id = album["id"]
+            params_album = {
+                **self.auth_params(),
+                "id": album_id}
+            async with self.session.get(url, params=params) as r1:
+                r1.raise_for_status()
+                album_data = await r1.json()
+            try:
+                songs.extend(album_data["subsonic-response"]["album"]["song"])
+            except KeyError:
+                pass
+        return songs
