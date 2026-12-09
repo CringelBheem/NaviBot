@@ -1,5 +1,6 @@
 import  os
 import aiohttp
+import asyncio
 import hashlib
 import random
 import string
@@ -103,7 +104,7 @@ class NavidromeClient:
         token, salt = self.generate_token()
     
         return (
-            f"{os.getenv('NAVIDROME_URL')}/rest/stream"
+            f"{self.url}/rest/stream"
             f"?id={track_id}"
             f"&u=NaviBot"
             f"&t={token}"
@@ -115,7 +116,7 @@ class NavidromeClient:
     def get_image(self, coverArt):
         token, salt = self.generate_token()
         
-        return(f"{os.getenv('NAVIDROME_URL')}/rest/getCoverArt?id={coverArt}&u=NaviBot&t={token}&s={salt}&v=1.16.1&c=Navi%20Bot")
+        return(f"{self.url}/rest/getCoverArt?id={coverArt}&u=NaviBot&t={token}&s={salt}&v=1.16.1&c=Navi%20Bot")
 
     async def get_lyrics(self, track_id):
         url = self.url+f"/rest/getLyricsBySongId"
@@ -202,7 +203,7 @@ class NavidromeClient:
         except KeyError:
             return None
 
-    async def get_playlists(self, name):
+    async def get_playlists(self):
         url = self.url+f"/rest/getPlaylists"
 
         params = {
@@ -234,8 +235,22 @@ class NavidromeClient:
         except KeyError:
             return []
 
+    async def get_album_songs(self, album_id):
+        url = self.url+f"/rest/getAlbum"
+        params_album = {
+            **self.auth_params(),
+            "id": album_id}
+        
+        async with self.session.get(url, params=params_album) as r1:
+            r1.raise_for_status()
+            album_data = await r1.json()
+        try:
+            return album_data["subsonic-response"]["album"]["song"]
+        except KeyError:
+             return []
+
     async def search_artist(self, query):
-        url = self.url+("NAVIDROME_URL")+f"/rest/getArtist"
+        url = self.url+f"/rest/getArtist"
         
             
         results = await self.search_navidrome(query, "search2")
@@ -258,20 +273,15 @@ class NavidromeClient:
         except KeyError:
             return []
         
-        url_album = self.url+f"/rest/getAlbum"
-        
-        songs = []
     
-        for album in albums:
-            album_id = album["id"]
-            params_album = {
-                **self.auth_params(),
-                "id": album_id}
-            async with self.session.get(url, params=params) as r1:
-                r1.raise_for_status()
-                album_data = await r1.json()
-            try:
-                songs.extend(album_data["subsonic-response"]["album"]["song"])
-            except KeyError:
-                pass
+        tasks = [self.get_album_songs(album["id"]) for album in albums]
+
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+
+        songs = []
+        for album_songs in results:
+            if isinstance(album_songs, Exception):
+                continue
+            songs.extend(album_songs)
+
         return songs
