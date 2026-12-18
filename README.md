@@ -9,6 +9,7 @@ NaviBot is an open-source Discord music bot built for Navidrome. Stream your sel
 
 - Stream music directly from Navidrome to discord
 - Easy to use commands
+- Supports both prefix and slash commands
 - Queue management
 - Full playback for songs and albums along with shuffle and random functionality
 - Live synchronized lyrics
