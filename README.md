@@ -3,7 +3,7 @@
 
 
 # NaviBot
-NaviBot is an open-source Discord music bot built for Navidrome. Stream your self-hosted music library with full search, queue controls, synced lyrics support, autoplay, album playback, and an interactive Discord UI all in your discord voice channels. 
+NaviBot is an open-source Discord music bot built for Navidrome. Stream your self-hosted music library with full search, queue controls, synced lyrics support, autoplay, album playback, and an interactive Discord UI to your discord voice channels. 
 
 ## Features
 
